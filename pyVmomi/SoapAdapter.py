@@ -491,7 +491,8 @@ class SoapSerializer:
             result = Iso8601.ISO8601Format(val)
             self.writer.write('<{0}{1}>{2}</{0}>'.format(
                 info.name, attr, result))
-        elif isinstance(val, binary):
+        elif (isinstance(val, binary) or
+              (info.type is binary and isinstance(val, binary_type))):
             if info.type is object:
                 nsattr, qName = self._QName(Type(val), currDefNS)
                 attr += '{0} {1}type="{2}"'.format(

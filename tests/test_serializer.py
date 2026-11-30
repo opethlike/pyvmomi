@@ -44,6 +44,20 @@ class SerializerTests(tests.VCRTestBase):
         pc.diskSpaceToAddressSpaceRatio = 1.0
         SoapAdapter.Serialize(pc, version='vim.version.version10')
 
+    def test_serialize_dvs_import_config_blob(self):
+        stub = SoapStubAdapter(version='vim.version.version10')
+        manager = vim.dvs.DistributedVirtualSwitchManager('DVSManager', stub)
+        method = manager._GetMethodInfo('ImportEntity')
+        for blob, encoded in ((b'abc', b'YWJj'), (b'\x00\x9c\xff', b'AJz/')):
+            with self.subTest(blob=blob):
+                backup = vim.dvs.EntityBackup.Config(
+                    entityType='distributedVirtualSwitch', key='switch-1',
+                    configBlob=blob)
+                request = stub.SerializeRequest(
+                    manager, method, ([backup], 'applyToEntitySpecified'))
+                self.assertIn(b'<configBlob>' + encoded + b'</configBlob>',
+                              request)
+
     def test_serialize_unicode(self):
         self.assertEqual(SoapAdapter.SerializeToStr('Ḃ'),
                          u'<obj versionId="" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="urn:vim25" xsi:type="xsd:string">\u1e02</obj>')
